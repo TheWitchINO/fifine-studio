@@ -361,6 +361,9 @@ select option { background: var(--surface); }
 .release-source{display:grid;grid-template-columns:1.35fr 1fr;gap:2em;margin:1.15em 0 1.4em}
 .release-source>div{min-width:0}
 .release-source>div+div{border-left:1px solid var(--line);padding-left:2em}
+#releaseSource{margin-left:.8em;padding:.5em .8em;border:1px solid var(--line);border-radius:.6em;background:var(--surface);color:var(--text)}
+#releaseHelp{overflow-wrap:anywhere}
+.release-input input[hidden],#releaseHelp[hidden]{display:none}
 .release-input{margin:.75em 0 1em}
 .release-input input{flex:1;min-width:0;padding:.85em;border:1px solid var(--line);border-radius:.6em;color:var(--text);background:var(--surface)}
 .release-auto,.release-status small{color:var(--muted)}

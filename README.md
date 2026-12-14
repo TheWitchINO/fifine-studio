@@ -1,18 +1,23 @@
+![FIFINE Studio — подсветка, звук и профили](docs/images/studio.svg)
+
+[![Windows checks](https://github.com/TheWitchINO/fifine-studio/actions/workflows/windows.yml/badge.svg?branch=main)](https://github.com/TheWitchINO/fifine-studio/actions/workflows/windows.yml)
+![Windows x64](https://img.shields.io/badge/Windows-x64-155C78)
+![Rust + Tauri 2](https://img.shields.io/badge/Rust-Tauri_2-57479D)
+![Русский и английский](https://img.shields.io/badge/UI-RU_·_EN-21675F)
+
 # FIFINE Studio
 
-**Windows x64 · Rust + Tauri 2 · Русский / English**
+**[Скачать выпуск](https://github.com/TheWitchINO/fifine-studio/releases) · [Быстрый старт](QUICKSTART.md) · [План 1.1.0](PIPELINE.md) · [Изменения](CHANGELOG.md)**
 
 Независимое настольное приложение для настройки подсветки и звука устройств FIFINE. В одной программе можно собрать RGB-сцену из GIF или видео, настроить микшер, сохранить профиль рабочего места и назначить ему горячую клавишу.
 
 > FIFINE Studio is an independent Windows app for lighting, audio and device profiles. It runs separately from FIFINE Genie. Hardware controls depend on the device and firmware.
 
-[Быстрый старт](QUICKSTART.md) · [Что изменилось](CHANGELOG.md) · [Сборка и тестирование](CONTRIBUTING.md) · [Результаты проверок](VALIDATION.md)
-
 ![Редактор подсветки с эффектом «Аврора» и настройками сцены](docs/images/native-effects.png)
 
 ## Установка
 
-В разделе **Releases** выберите выпуск **v1.0.0**. Для запуска нужен Microsoft Edge WebView2.
+В разделе [Releases](https://github.com/TheWitchINO/fifine-studio/releases) выберите нужную версию. Для закрытого репозитория понадобится доступ к нему. Ниже приведены имена файлов 1.0.0. Для запуска нужен Microsoft Edge WebView2.
 
 | Файл | Когда выбрать |
 | --- | --- |
@@ -35,14 +40,17 @@
 | Саундборд | Запускать 12 пэдов, обрезать и зацикливать клипы, выбирать аудиовыход и управлять звуком из мини-режима. |
 | Профили | Сохранять настройки, назначать горячие клавиши и настраивать правила по времени, приложению и подключению устройства. |
 
-<details>
-<summary>Главная страница и саундборд</summary>
+## Интерфейс
 
-![Главная страница в тестовом окружении](docs/images/studio-home.png)
+| Главная и подключённые устройства | Громкость отдельных приложений |
+| --- | --- |
+| [![Главная](docs/images/studio-home.png)](docs/images/studio-home.png) | [![Микшер Windows](docs/images/mixer-apps-ru.png)](docs/images/mixer-apps-ru.png) |
+| **Эквалайзер микрофона** | **Саундборд и редактор пэда** |
+| [![Пять полос EQ и сравнение кривых](docs/images/native-eq.png)](docs/images/native-eq.png) | [![Саундборд](docs/images/native-sound.png)](docs/images/native-sound.png) |
 
-![Саундборд и редактор пэда](docs/images/native-sound.png)
+### Обновления
 
-</details>
+В выпуске 1.0.0 выберите подписанный файл из папки или прямой HTTPS-адрес. В следующей сборке появится пункт **GitHub Releases**. Он использует авторизацию GitHub CLI на вашем компьютере. Проверку при запуске можно включить отдельно. Перед установкой Studio запрашивает подтверждение и проверяет размер и SHA-256 по подписанному манифесту. [Настройка источников](QUICKSTART.md#обновления)
 
 ## Совместимость
 
@@ -63,4 +71,4 @@ cargo tauri dev
 
 ## Статус проекта
 
-Это независимый проект. FIFINE и названия устройств принадлежат соответствующим правообладателям. Происхождение изображений, пресетов и условия распространения описаны в [NOTICE.md](NOTICE.md).
+Это независимый проект. FIFINE и названия устройств принадлежат соответствующим правообладателям. [Черновик условий](docs/LICENSE-DRAFT.md) ещё не принят. Происхождение изображений, пресетов и условия распространения описаны в [NOTICE.md](NOTICE.md).

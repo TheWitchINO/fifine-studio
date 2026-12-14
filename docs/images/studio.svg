@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1160 220" role="img" aria-labelledby="title">
+  <title id="title">FIFINE Studio · Lighting and audio for Windows</title>
+  <defs>
+    <linearGradient id="panel" x2="1" y2=".4"><stop stop-color="#0e1624"/><stop offset="1" stop-color="#18223a"/></linearGradient>
+    <linearGradient id="led" x2="1" y2="1"><stop stop-color="#55ebec"/><stop offset="1" stop-color="#9171f4"/></linearGradient>
+    <linearGradient id="wave" gradientUnits="userSpaceOnUse" x1="560" x2="1160"><stop stop-color="#36c8d8" stop-opacity="0"/><stop offset=".45" stop-color="#5aeeea"/><stop offset=".8" stop-color="#ac8dff"/><stop offset="1" stop-color="#9171f4" stop-opacity="0"/></linearGradient>
+    <rect id="cell" width="27" height="27" rx="5"/>
+  </defs>
+  <rect width="1160" height="220" rx="18" fill="url(#panel)"/>
+  <g transform="translate(57 63)" fill="url(#led)">
+    <use href="#cell"/><use href="#cell" x="33"/><use href="#cell" transform="translate(66 0) rotate(45 13.5 13.5)" fill="#56e4ef"/>
+    <use href="#cell" y="33"/><use href="#cell" x="33" y="33"/><use href="#cell" x="66" y="33"/>
+    <use href="#cell" y="66"/><use href="#cell" x="33" y="66"/><use href="#cell" x="66" y="66"/>
+  </g>
+  <g font-family="Segoe UI,Arial,sans-serif">
+    <text x="192" y="112" font-size="52" font-weight="700" fill="#eff6ff">FIFINE <tspan font-weight="400">Studio</tspan></text>
+    <text x="195" y="150" font-size="15" letter-spacing="3.5" fill="#9ebad4">LIGHTING  /  AUDIO  /  PROFILES</text>
+  </g>
+  <g stroke="url(#wave)" stroke-width="4" stroke-linecap="round">
+    <path d="M560 102v16 M569 103v14 M578 105v10 M587 107v6 M596 103v14 M605 100v20 M614 98v24 M623 99v22 M632 103v14 M641 102v16 M650 93v34 M659 86v48 M668 84v52 M677 89v42 M686 99v22 M695 93v34 M704 83v54 M713 80v60 M722 84v52 M731 94v32 M740 104v12 M749 96v28 M758 91v38 M767 90v40 M776 93v34 M785 99v22 M794 102v16 M803 91v38 M812 82v56 M821 77v66 M830 81v58 M839 92v36 M848 87v46 M857 67v86 M866 53v114 M875 52v116 M884 66v88 M893 90v40 M902 69v82 M911 48v124 M920 41v138 M929 50v120 M938 72v76 M947 91v38 M956 70v80 M965 60v100 M974 63v94 M983 75v70 M992 92v36 M1001 96v28 M1010 88v44 M1019 86v48 M1028 90v40 M1037 97v26 M1046 104v12 M1055 102v16 M1064 99v22 M1073 99v22 M1082 101v18 M1091 104v12 M1100 108v4 M1109 104v12 M1118 102v16 M1127 102v16 M1136 103v14 M1145 106v8 M1154 107v6 "/>
+  </g>
+</svg>

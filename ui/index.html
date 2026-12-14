@@ -480,8 +480,10 @@
     <strong class="release-current" id="installedVersion">1.0.0</strong>
   </div>
   <div class="release-source">
-    <div><label for="releaseUrl">Update address</label>
-      <div class="release-input"><input id="releaseUrl" type="url" autocomplete="off" spellcheck="false" placeholder="https://…/latest.json" maxlength="1024"><button class="button subtle" id="releaseCheck">Check now</button></div>
+    <div><label for="releaseSource">Update source</label>
+      <select id="releaseSource"><option value="https">HTTPS</option><option value="github">GitHub Releases</option></select>
+      <p class="settings-copy" id="releaseHelp" hidden>Requires GitHub CLI and an account with access to TheWitchINO/fifine-studio. Run gh auth login first.</p>
+      <div class="release-input"><input id="releaseUrl" aria-label="Update address" type="url" autocomplete="off" spellcheck="false" placeholder="https://…/latest.json" maxlength="1024"><button class="button subtle" id="releaseCheck">Check now</button></div>
       <label class="release-auto"><input type="checkbox" id="releaseAuto"><span>Check at startup</span></label>
     </div>
     <div><strong>Offline update</strong><p class="settings-copy">Keep latest.json beside the installer in the same folder.</p>

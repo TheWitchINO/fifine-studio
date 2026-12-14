@@ -81,7 +81,7 @@ async function main() {
         if(cmd==='live_read')return {active:running,seq:301,targets:[...new Set(sent.filter(r=>r.render?.live===74).map(r=>r.device_id))],frame:Array.from({length:504},(_,i)=>[i%42*5,130,220])};
       };
       window.installAttempts=0;window.padCalls=[]; window.audioCommands=[]; window.sent=[]; window.__TAURI__ = { core: { invoke: async (command,params) => command==='list_devices'&&window.rejectScan ? Promise.reject('Simulated HID failure') :
-      command==='check_release'? {version:params.address?'1.1.0':'1.0.0',newer:!!params.address,size:1024}:
+      command==='check_release'? {version:(window.lastSource=params.address)?'1.1.0':'1.0.0',newer:!!params.address,size:1024}:
       command==='install_release'?(window.installAttempts++,Promise.reject('checksum')):
       command.startsWith('sound_') ? (padCalls.push([command,command==='sound_load'?params.byteLength:params]),null) : command.startsWith('live_') ? liveApi(command,params) : command.startsWith('mixer_') ? mixApi(command,params) : command==='generate_motion'?new Uint8Array((params.poster?1:params.pattern.rate*3)*378).fill(127).buffer : ['send_eq','send_config'].includes(command) ? window.audioCommands.push(params.request) : command === 'set_effect'? window.sent.push(params.request) : command === 'list_devices' ? window.liveDevices || [
         {id:'arm',name:'FREQCHIP-HID',profile_id:'freqchip-hid',status:'connected'},
@@ -211,6 +211,16 @@ async function main() {
       url.value='';url.oninput();await $('#releaseLocal').onclick();
       return [offered,cancelled,window.installAttempts,bad,$('#releaseInstall').hidden,$('#releaseCheck').disabled];
     })()`),[true,true,1,'error',true,true]);
+    assert.deepEqual(await evaluate(`(async()=>{
+      const src=$('#releaseSource');
+      src.value='github';src.onchange();
+      await $('#releaseCheck').onclick();
+      const offered=!$('#releaseInstall').hidden && $('#releaseUrl').hidden;
+      $('#releaseAuto').checked=true;$('#releaseAuto').onchange();
+      const saved=JSON.parse(localStorage.getItem('studio-release-source-v1'));
+      src.value='https';src.onchange();
+      return [window.lastSource,offered,saved.source,saved.auto,$('#releaseAuto').checked,$('#releaseInstall').hidden];
+    })()`),['github',true,'github',true,false,true]);
     await view('devices');
     for (const tab of ['studio','mixer','eq','devices','settings']) await view(tab,1100,700);
     await view('studio',2560,1440);

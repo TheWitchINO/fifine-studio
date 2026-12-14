@@ -2,6 +2,8 @@
   const ru=Object.fromEntries(`Portable|Переносимая
 Installed|Установленная
 Software updates|Обновления
+Update source|Источник обновлений
+Requires GitHub CLI and an account with access to TheWitchINO/fifine-studio. Run gh auth login first.|Нужен GitHub CLI и доступ к TheWitchINO/fifine-studio. Сначала выполните gh auth login.
 Update address|Адрес обновлений
 Check now|Проверить
 Check at startup|Проверять при запуске

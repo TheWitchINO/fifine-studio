@@ -8,6 +8,9 @@ const StudioUpdates=(()=>{
     installing:['Verifying the installer…','Проверяю установщик…'],
     error:['Update unavailable','Обновление недоступно'],
     hint:['Use a signed local release or enter an HTTPS address.','Выберите локальный выпуск с подписью или укажите HTTPS-адрес.'],
+    githubHint:['Check signed releases in TheWitchINO/fifine-studio.','Проверить подписанные выпуски TheWitchINO/fifine-studio.'],
+    cli:['Install GitHub CLI or use an offline update.','Установите GitHub CLI или выберите обновление из папки.'],
+    github:['Check gh auth status, repository access and release files.','Проверьте gh auth status, доступ к репозиторию и наличие файлов выпуска.'],
     url:['Use an HTTPS address ending in /latest.json without credentials, query or fragment.','Укажите HTTPS-адрес с окончанием /latest.json без логина, параметров и якоря.'],
     invalid:['Unsupported release file.','Файл выпуска не подходит для этой версии Studio.'],
     signature:['Signature mismatch. Nothing was installed.','Подпись не совпадает. Установка отменена.'],
@@ -30,19 +33,22 @@ const StudioUpdates=(()=>{
     const ready=status==='available';
     $('.release-status').dataset.state=status;
     $('.rail-icon[data-view=settings]').classList.toggle('has-release',ready);
-    $('#releaseUrl').disabled=$('#releaseLocal').disabled=busy;
-    const online=$('#releaseUrl').value.trim().length>0;
+    const github=$('#releaseSource').value==='github';
+    $('#releaseUrl').hidden=github;
+    $('#releaseHelp').hidden=!github;
+    $('#releaseSource').disabled=$('#releaseUrl').disabled=$('#releaseLocal').disabled=busy;
+    const online=github||$('#releaseUrl').value.trim().length>0;
     $('#releaseCheck').disabled=$('#releaseAuto').disabled=busy||!online;
     $('#releaseInstall').hidden=!ready;
     setText('#releaseStatus',t(status));
-    setText('#releaseDetail',result?result.version+' · '+(result.size/1048576).toFixed(1)+' MiB':t(reason));
+    setText('#releaseDetail',result?result.version+' · '+(result.size/1048576).toFixed(1)+' MiB':t(github&&reason==='hint'?'githubHint':reason));
   }
   function failed(e){status='error';reason=Object.hasOwn(labels,String(e))?String(e):'busy';result=null;}
   async function check(local){
     if(['checking','installing'].includes(status))return;
     status='checking';reason='hint';result=null;paint();
     try{
-      result=await invoke('check_release',{address:local?null:$('#releaseUrl').value.trim()});
+      result=await invoke('check_release',{address:local?null:$('#releaseSource').value==='github'?'github':$('#releaseUrl').value.trim()});
       status=!result?'idle':result.newer?'available':'current';
     }catch(e){failed(e);}
     paint();
@@ -63,19 +69,21 @@ const StudioUpdates=(()=>{
     const saved=readStoredJson(storage,{});
     const url=$('#releaseUrl'),auto=$('#releaseAuto');
     url.value=typeof saved?.address==='string'?saved.address:'';
-    auto.checked=!!url.value&&saved?.auto===true;
+    const source=$('#releaseSource');
+    source.value=saved?.source==='github'?'github':'https';
+    auto.checked=(source.value==='github'||!!url.value)&&saved?.auto===true;
     function remember(){
       let address='';
       try{
         const parsed=new URL(url.value.trim());
         if(parsed.protocol==='https:'&&!parsed.password&&!parsed.username&&!parsed.search&&!parsed.hash&&parsed.pathname.endsWith('/latest.json'))address=parsed.href;
       }catch{}
-      if(!address&&auto.checked){auto.checked=false;failed('url');}
-      try{localStorage.setItem(storage,JSON.stringify({address,auto:auto.checked}));}
+      if(source.value==='https'&&!address&&auto.checked){auto.checked=false;failed('url');}
+      try{localStorage.setItem(storage,JSON.stringify({source:source.value,address,auto:auto.checked}));}
       catch{auto.checked=false;failed('write');}
       paint();
     }
-    url.oninput=()=>{auto.checked=false;result=null;status='idle';reason='hint';remember();};
+    source.onchange=url.oninput=()=>{auto.checked=false;result=null;status='idle';reason='hint';remember();};
     auto.onchange=remember;
     $('#releaseCheck').onclick=()=>check(false);
     $('#releaseLocal').onclick=()=>check(true);

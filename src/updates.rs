@@ -1,11 +1,13 @@
-//! Signed manifests, manual installation only. No shell, arbitrary filenames or redirects.
+//! Signed releases, manual installation only. Direct HTTPS never follows redirects.
 use ring::{digest, signature};
 use semver::Version;
 use serde::{Deserialize, Serialize};
 use std::{
     io::{Read, Write},
+    os::windows::process::CommandExt,
     path::PathBuf,
-    sync::Mutex,
+    process::{Command, Stdio},
+    sync::{mpsc, Mutex},
     time::Duration,
 };
 use tauri::{AppHandle, Manager};
@@ -39,6 +41,7 @@ pub struct Status {
 enum Source {
     File(PathBuf),
     Web(Url),
+    Github,
 }
 #[derive(Default)]
 pub struct Pending(Mutex<Option<(Release, Source)>>);
@@ -83,6 +86,81 @@ fn bounded(input: impl Read, limit: usize) -> Result<Vec<u8>> {
     }
     Ok(data)
 }
+// Private releases use the user's existing GitHub CLI login. Never request a token
+// from the webview or search the current directory for an executable.
+fn github_args(name: Option<&str>) -> Result<Vec<String>> {
+    let mut args = vec!["release".to_string(), "download".to_string()];
+    if let Some(asset) = name {
+        let version = asset
+            .strip_prefix("fifine-studio-")
+            .and_then(|s| s.strip_suffix("-setup.exe"))
+            .ok_or("invalid")?;
+        let v = Version::parse(version).map_err(|_| "invalid")?;
+        if !v.pre.is_empty() || !v.build.is_empty() {
+            return Err("invalid");
+        }
+        args.push(format!("v{v}"));
+    }
+    args.extend(
+        [
+            "--repo",
+            "github.com/TheWitchINO/fifine-studio",
+            "--pattern",
+            name.unwrap_or("latest.json"),
+            "--output",
+            "-",
+        ]
+        .map(String::from),
+    );
+    Ok(args)
+}
+
+fn github_read(name: Option<&str>, limit: usize) -> Result<Vec<u8>> {
+    let gh = [
+        ("ProgramFiles", "GitHub CLI/gh.exe"),
+        ("LOCALAPPDATA", "Programs/GitHub CLI/bin/gh.exe"),
+    ]
+    .into_iter()
+    .filter_map(|(base, path)| std::env::var_os(base).map(|p| PathBuf::from(p).join(path)))
+    .find(|path| path.is_absolute() && path.is_file())
+    .ok_or("cli")?;
+    let mut child = Command::new(gh)
+        .args(github_args(name)?)
+        .creation_flags(0x08000000) // CREATE_NO_WINDOW
+        .env("GH_PROMPT_DISABLED", "1")
+        .env("GH_NO_UPDATE_NOTIFIER", "1")
+        .env("GH_NO_EXTENSION_UPDATE_NOTIFIER", "1")
+        .stdin(Stdio::null())
+        .stderr(Stdio::null())
+        .stdout(Stdio::piped())
+        .spawn()
+        .map_err(|_| "cli")?;
+    let stdout = child.stdout.take().ok_or("github")?;
+    let (tx, rx) = mpsc::channel();
+    std::thread::spawn(move || {
+        let _ = tx.send(bounded(stdout, limit));
+    });
+    let timeout = Duration::from_secs(if name.is_none() { 30 } else { 150 });
+    let deadline = std::time::Instant::now() + timeout;
+    let data = rx.recv_timeout(timeout).unwrap_or(Err("github"));
+    while data.is_ok() && std::time::Instant::now() < deadline {
+        match child.try_wait() {
+            Ok(Some(status)) => {
+                return if status.success() {
+                    data
+                } else {
+                    Err("github")
+                }
+            }
+            Ok(None) => std::thread::sleep(Duration::from_millis(25)),
+            Err(_) => break,
+        }
+    }
+    let _ = child.kill();
+    let _ = child.wait();
+    Err(data.err().unwrap_or("github"))
+}
+
 impl Source {
     fn web(input: &str) -> Result<Self> {
         let url = Url::parse(input).map_err(|_| "url")?;
@@ -104,6 +182,7 @@ impl Source {
                 let file = name.map_or_else(|| path.clone(), |s| path.with_file_name(s));
                 bounded(std::fs::File::open(file).map_err(|_| "read")?, limit)
             }
+            Self::Github => github_read(name, limit),
             Self::Web(url) => {
                 let url = match name {
                     None => url.clone(),
@@ -149,7 +228,11 @@ pub async fn check_release(app: AppHandle, address: Option<String>) -> Result<Op
         let mut pending = state.0.try_lock().map_err(|_| "busy")?;
         *pending = None;
         let source = if let Some(s) = address {
-            Source::web(&s)?
+            if s == "github" {
+                Source::Github
+            } else {
+                Source::web(&s)?
+            }
         } else {
             let Some(file) = app
                 .dialog()
@@ -258,6 +341,34 @@ mod tests {
         for (contents, ok) in [("abc", true), ("abd", false), ("abcd", false), ("", false)] {
             std::fs::write(&path, contents).unwrap();
             assert_eq!(r.download(&src).is_ok(), ok);
+        }
+    }
+    #[test]
+    fn github_downloads_only_exact_assets_from_our_repository() {
+        let args = github_args(None).unwrap();
+        assert_eq!(
+            args,
+            [
+                "release",
+                "download",
+                "--repo",
+                "github.com/TheWitchINO/fifine-studio",
+                "--pattern",
+                "latest.json",
+                "--output",
+                "-"
+            ]
+        );
+        let asset = "fifine-studio-1.10.0-setup.exe";
+        let args = github_args(Some(asset)).unwrap();
+        assert_eq!(args[2], "v1.10.0");
+        assert_eq!(args[6], asset);
+        for bad in [
+            "../other.exe",
+            "fifine-studio-*-setup.exe",
+            "fifine-studio-1.0.0-beta-setup.exe",
+        ] {
+            assert!(github_args(Some(bad)).is_err());
         }
     }
     #[test]

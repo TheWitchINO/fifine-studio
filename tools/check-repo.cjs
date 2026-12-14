@@ -35,6 +35,10 @@ const read=file=>{
 };
 const {version}=JSON.parse(read('tauri.conf.json'));
 assert.match(version,/^\d+\.\d+\.\d+$/);
+if(process.env.GITHUB_REF_TYPE==='tag'){
+  assert.equal(process.env.GITHUB_REF,'refs/tags/v'+version,'Tag must match Studio version');
+  assert.ok(read('docs/RELEASE_NOTES.md').startsWith('# FIFINE Studio '+version+' ·'),'Update release notes');
+}
 assert.equal(read('Cargo.toml').match(/^version\s*=\s*"([^"]+)"/m)?.[1],version);
 assert.ok(read('Cargo.lock').includes('name = "fifine-studio"\nversion = "'+version+'"'));
 assert.ok(read('ui/index.html').includes('id="installedVersion">'+version+'<'));
