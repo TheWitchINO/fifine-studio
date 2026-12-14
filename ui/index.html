@@ -1,0 +1,748 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FIFINE Studio</title>
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="workspaces.css" />
+  <link rel="stylesheet" href="media.css" />
+  <link rel="stylesheet" href="mixer.css" />
+  <link rel="stylesheet" href="voice.css" />
+  <link rel="stylesheet" href="live.css" />
+  <link rel="stylesheet" href="automation.css" />
+  <link rel="stylesheet" href="sound.css" />
+</head>
+<body>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+    <linearGradient id="prism" x2="1" y2="1"><stop stop-color="#50efff"/><stop offset=".5" stop-color="#819fff"/><stop offset="1" stop-color="#df6cfa"/></linearGradient>
+  </defs></svg>
+  <div class="app-shell">
+    <header class="topbar" data-tauri-drag-region>
+      <div class="brand-mark"><span class="brand-dot"></span><span>FIFINE</span><small>STUDIO</small></div>
+      <div class="topbar-center">
+        <div class="workspace-status"><span class="live-dot"></span><span id="connectionText" role="status">Home</span><span id="activeEffectLabel">Preset</span></div>
+        <form id="sceneFinder" role="search"><svg class="icon icon-search" aria-hidden="true" viewBox="0 0 24 24"><path d="M16 16l6 6M18 10a8 8 0 1 1-16 0 8 8 0 1 1 16 0"/></svg><input type="search" aria-label="Search scenes and media" placeholder="Scenes" id="sceneQuery" autocomplete="off"><kbd>Ctrl K</kbd></form>
+      </div>
+      <div class="window-actions"><button aria-label="Minimize">−</button><button aria-label="Maximize">□</button><button aria-label="Close">×</button></div>
+    </header>
+    <div class="workspace">
+      <aside class="rail">
+        <div class="rail-label">FIFINE HUB</div>
+        <nav class="product-nav">
+          <button class="rail-icon active" data-view="home" title="Home" aria-label="Home"><svg class="icon icon-home" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 10 12 2l9 8v10a1 1 0 0 1-1 1h-6v-8h-4v8H4a1 1 0 0 1-1-1Z"/></svg><span>Home</span></button>
+          <button class="rail-icon" data-view="mixer" title="Main Mixer" aria-label="Main Mixer"><svg class="icon icon-mixer" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 3v8m0 7v3m-2-7h4v1H3zM12 3v2m0 7v9m-2-13h4v1h-4zM19 3v10m0 7v1m-2-5h4v1h-4z"/></svg><span>Main Mixer</span></button>
+          <button class="rail-icon" data-view="studio" title="Light Control" aria-label="Light Control"><svg class="icon icon-studio" aria-hidden="true" viewBox="0 0 24 24"><path d="M9 17c0-4-4-4-4-9a7 7 0 1 1 14 0c0 5-4 5-4 9ZM9 20h6m-5 3h4"/></svg><span>Light Control</span></button>
+          <button class="rail-icon" data-view="live" title="Live Sync" aria-label="Live Sync"><svg class="icon" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="14" rx="3"/><path d="M8 21h8M12 18v3M5 11h3l2-4 4 8 2-4h3"/></svg><span>Live Sync</span></button>
+          <button class="rail-icon" data-view="media" title="Media library" aria-label="Media library"><svg class="icon" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="m10 9 5 3-5 3Z"/></svg><span>Media library</span></button>
+          <button class="rail-icon" data-view="eq" title="EQ" aria-label="EQ"><svg class="icon icon-eq" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 10v4m4-8v12m5-16v20m5-16v12m4-8v4"/></svg><span>EQ</span></button>
+          <button class="rail-icon" data-view="voice" title="Voice Studio" aria-label="Voice Studio"><svg class="icon" viewBox="0 0 24 24"><path d="M8 6a4 4 0 0 1 8 0v6a4 4 0 0 1-8 0ZM5 11a7 7 0 0 0 14 0m-7 7v4m-4 0h8"/></svg><span>Voice Studio</span></button>
+          <button class="rail-icon" data-view="sound" title="Soundboard" aria-label="Soundboard"><svg class="icon" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.7"/><rect x="14" y="3" width="7" height="7" rx="1.7"/><rect x="3" y="14" width="7" height="7" rx="1.7"/><rect x="14" y="14" width="7" height="7" rx="1.7"/></svg><span>Soundboard</span></button>
+          <button class="rail-icon" data-view="profiles" title="Profiles" aria-label="Profiles"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M2 7l10-5 10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5"/></svg><span>Profiles</span></button>
+        </nav>
+        <div class="rail-label rail-label-device">DEVICES</div>
+        <div id="deviceList" class="device-list"></div>
+        <button class="add-device" id="addDevice" title="Refresh devices" aria-label="Refresh devices"><span>＋</span><small>Refresh devices</small></button>
+        <div class="rail-spacer"></div>
+        <nav class="secondary-nav"><button class="rail-icon" data-view="diagnostics" title="Diagnostics" aria-label="Diagnostics"><svg class="icon" viewBox="0 0 24 24"><path d="M2 12h5l3-9 4 18 3-9h5"/></svg><span>Diagnostics</span></button><button class="rail-icon" data-view="devices" title="Devices" aria-label="Devices"><svg class="icon icon-devices" aria-hidden="true" viewBox="0 0 24 24"><path d="M14 2 3 14h8l-1 8 11-13h-8Z"/></svg><span>Devices</span></button><button class="rail-icon" data-view="settings" title="Settings" aria-label="Settings"><svg class="icon icon-settings" aria-hidden="true" viewBox="0 0 24 24"><path d="M9 4l1-2h4l1 2 2 1 2-.3 2 3.5-1.6 2v3.6l1.6 2-2 3.5-2-.3-2 1-1 2h-4l-1-2-2-1-2 .3-2-3.5 1.6-2v-3.6L3 8.2l2-3.5L7 5ZM16 12a4 4 0 1 1-8 0 4 4 0 1 1 8 0"/></svg><span>Settings</span></button></nav>
+      </aside>
+      <main class="main-panel">
+        <div class="view-panel active" data-view-panel="home">
+          <section class="page-header home-header"><div><p class="eyebrow">FIFINE CONTROL HUB / 00</p><h1>Good to see you.</h1><p class="subhead">A single workspace for your mixer, light scenes and device presets.</p></div><button class="button primary" data-jump="studio">Open Light Control</button></section>
+          <section class="home-grid">
+            <article class="home-card home-card-wide">
+              <div class="product-art"><img id="homeDeviceImage" alt=""><img id="armMic" src="assets/products/AM8pro.png" alt="" hidden></div>
+              <span class="card-kicker">CURRENT DEVICE</span>
+              <h2 id="homeDeviceName">Preview device</h2>
+              <p id="homeDeviceStatus"></p>
+              <div class="brightness-gauge" title="Scene brightness"><svg class="icon icon-sun" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 1v2m0 18v2M1 12h2m18 0h2M4 4l1.5 1.5m13 13L20 20M4 20l1.5-1.5m13-13L20 4M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0"/></svg><meter aria-label="Scene brightness" id="homeBrightness" min="0" max="100" value="80"></meter><span id="homeBrightnessText">80%</span></div>
+              <button class="button subtle" data-jump="devices">Manage devices</button>
+            </article>
+            <article class="home-card home-scene">
+              <canvas id="homeArtwork" width="336" height="96" aria-hidden="true"></canvas>
+              <img id="homePoster" alt="" hidden>
+              <span class="card-kicker">ACTIVE SCENE</span>
+              <h2 id="homeSceneName"></h2>
+              <p id="homeSceneMeta"></p>
+              <button class="button subtle" data-jump="studio">Edit scene</button>
+            </article>
+            <article class="home-card home-signal">
+              <span class="card-kicker">SIGNAL</span>
+              <div class="signal-line"><h2 id="homeFps" title="Target frame rate"></h2><div class="waveform" aria-hidden="true"><i style="height:9.375%"></i><i style="height:21.875%"></i><i style="height:40.625%"></i><i style="height:68.75%"></i><i style="height:37.5%"></i><i style="height:18.75%"></i><i style="height:9.375%"></i><i style="height:21.875%"></i><i style="height:9.375%"></i><i style="height:15.625%"></i><i style="height:25%"></i><i style="height:46.875%"></i><i style="height:75%"></i><i style="height:100%"></i><i style="height:68.75%"></i><i style="height:46.875%"></i><i style="height:18.75%"></i><i style="height:9.375%"></i><i style="height:12.5%"></i><i style="height:25%"></i><i style="height:12.5%"></i><i style="height:18.75%"></i><i style="height:46.875%"></i><i style="height:75%"></i><i style="height:50%"></i><i style="height:25%"></i><i style="height:12.5%"></i><i style="height:9.375%"></i><i style="height:18.75%"></i><i style="height:31.25%"></i><i style="height:56.25%"></i><i style="height:34.375%"></i><i style="height:18.75%"></i><i style="height:9.375%"></i><i style="height:15.625%"></i><i style="height:12.5%"></i><i style="height:28.125%"></i><i style="height:9.375%"></i></div></div>
+              <p id="homeSignalStatus"></p>
+              <button class="button subtle" data-jump="mixer">Open mixer</button>
+            </article>
+          </section>
+          <section class="quick-actions">
+            <div class="section-head"><div><span class="card-kicker">QUICK ACTIONS</span><h2>Start from a workspace</h2></div></div>
+            <div class="quick-action-grid">
+              <button class="quick-action" data-jump="studio"><strong>Light Control</strong><small>Color, animation and media</small><svg class="icon icon-studio" aria-hidden="true" viewBox="0 0 24 24"><path d="M9 17c0-4-4-4-4-9a7 7 0 1 1 14 0c0 5-4 5-4 9ZM9 20h6m-5 3h4"/></svg></button>
+              <button class="quick-action" data-jump="mixer"><strong>Main Mixer</strong><small>Input, monitor and output</small><svg class="icon icon-mixer" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 3v8m0 7v3m-2-7h4v1H3zM12 3v2m0 7v9m-2-13h4v1h-4zM19 3v10m0 7v1m-2-5h4v1h-4z"/></svg></button>
+              <button class="quick-action" data-jump="eq"><strong>EQ</strong><small>Music and microphone bands</small><svg class="icon icon-bars" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 21v-9m4 9V3m5 18v-6m5 6V7m4 14V2"/></svg></button>
+            </div>
+          </section>
+        </div>
+
+        <div class="view-panel" data-view-panel="mixer">
+          <section class="page-header">
+            <div><p class="eyebrow">AUDIO / 01</p><h1>Main Mixer</h1>
+              <p class="subhead">Control Windows audio here. Device selection leaves system defaults unchanged.</p></div>
+            <div class="page-header-actions"><button class="button subtle" id="mixRefresh"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 5v6h-6M3 19v-6h6M4 9a8.5 8.5 0 0 1 16-2l1 4M3 13l1 4a8.5 8.5 0 0 0 16-2"/></svg>Refresh audio</button>
+              <button class="button primary" data-jump="eq"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 11v2m4-6v10m4-14v18m4-14v10m4-12v14m4-9v4"/></svg> Open EQ</button></div>
+          </section>
+          <div id="mixNotice" role="status" hidden></div>
+          <section id="masters">
+            <article id="win-output" class="settings-card win-master">
+              <div class="mix-head"><span class="channel-symbol"><svg aria-hidden="true" class="icon" viewBox="0 0 24 24"><path d="M3 9h4l6-5v16l-6-5H3zM16 8a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14"/></svg></span>
+                <div><label for="mix-output" class="card-kicker">Windows output</label>
+                  <select id="mix-output"><option value="">Follow default</option></select></div>
+                <output class="win-pct" data-verbatim>—</output></div>
+              <div class="mix-fader"><input type="range" min="0" max="100" step="1" value="0" aria-label="Windows output" disabled><button class="button subtle win-mute" disabled>Mute</button></div>
+              <div class="mix-scale"><span>−60</span><span>−48</span><span>−36</span><span>−24</span><span>−12</span><span>0</span></div>
+              <div class="mix-bars"><div class="mix-track"></div><div class="mix-track" hidden></div></div>
+              <div class="mix-readout"><span class="win-state">Connecting…</span><output class="win-db" data-verbatim>—</output></div>
+            </article>
+            <article id="win-input" class="settings-card win-master">
+              <div class="mix-head"><span class="channel-symbol"><svg aria-hidden="true" class="icon" viewBox="0 0 24 24"><path d="M8 6a4 4 0 0 1 8 0v6a4 4 0 0 1-8 0ZM5 11a7 7 0 0 0 14 0m-7 7v4m-4 0h8"/></svg></span>
+                <div><label for="mix-input" class="card-kicker">Windows input</label>
+                  <select id="mix-input"><option value="">Follow default</option></select></div>
+                <output class="win-pct" data-verbatim>—</output></div>
+              <div class="mix-fader"><input type="range" min="0" max="100" step="1" value="0" aria-label="Windows input" disabled><button class="button subtle win-mute" disabled>Mute</button></div>
+              <div class="mix-scale"><span>−60</span><span>−48</span><span>−36</span><span>−24</span><span>−12</span><span>0</span></div>
+              <div class="mix-bars"><div class="mix-track"></div><div class="mix-track" hidden></div></div>
+              <div class="mix-readout"><span class="win-state">Connecting…</span><output class="win-db" data-verbatim>—</output></div>
+            </article>
+          </section>
+          <div class="mix-nav">
+            <div class="segments" role="group" aria-label="Mixer section">
+              <button data-mix-view="apps" aria-pressed="true">Applications <b id="mixCount">0</b></button>
+              <button data-mix-view="hardware" aria-pressed="false">FIFINE · <span id="hardwareName">Preview</span></button>
+            </div>
+            <div class="mix-tools" id="appTools">
+              <label><input id="mixActive" type="checkbox"> Active only</label>
+              <input id="mixSearch" type="search" placeholder="Find an application" aria-label="Find an application">
+            </div>
+            <div id="hardwareTools" class="mix-tools" hidden><label><input id="readHardware" type="checkbox"> Read AM8 Pro controls</label><small id="micStatus"></small><button class="button subtle" id="resumeRead" hidden>Resume live levels</button></div>
+          </div>
+          <section id="mixApps" class="settings-card">
+            <div id="mixTable"><div class="mix-row mix-columns"><span>Application</span><span>Signal</span><span>Volume</span><span></span></div><div id="mixRows"></div></div>
+            <div id="mixEmpty"><strong>Connecting…</strong><small></small></div>
+          </section>
+          <section id="mixHardware" hidden>
+          <section class="mixer-grid">
+            <article class="mixer-card">
+              <div class="channel-head"><span class="channel-symbol"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6a4 4 0 0 1 8 0v6a4 4 0 0 1-8 0ZM5 11a7 7 0 0 0 14 0m-7 7v4m-4 0h8"/></svg></span><div><span class="card-kicker">INPUT</span><h2>Microphone</h2></div></div>
+              <div class="level-dial">
+                <svg viewBox="0 0 200 200" aria-hidden="true">
+                  <circle class="dial-ticks" cx="100" cy="100" r="95" pathLength="120" stroke-dasharray=".46 1.54"/>
+                  <path class="dial-track" pathLength="100" d="M42 158 A82 82 0 1 1 158 158"/>
+                  <path class="dial-value" pathLength="100" d="M42 158 A82 82 0 1 1 158 158"/>
+                </svg>
+                <output id="inputVolumeValue" for="inputVolume">80%</output>
+                <span>VOLUME</span>
+              </div>
+              <label class="mixer-slider"><span>0</span><input aria-label="Microphone volume" id="inputVolume" type="range" min="0" max="100" value="80" /><span>100</span></label>
+              <button class="button subtle full" data-mixer-command="micSwitch">Mute microphone</button>
+            </article>
+            <article class="mixer-card">
+              <div class="channel-head"><span class="channel-symbol"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17v-6a9 9 0 0 1 18 0v6M3 13h4v8H5a2 2 0 0 1-2-2Zm18 0h-4v8h2a2 2 0 0 0 2-2Z"/></svg></span><div><span class="card-kicker">MONITOR</span><h2>Headphones</h2></div></div>
+              <div class="level-dial">
+                <svg viewBox="0 0 200 200" aria-hidden="true">
+                  <circle class="dial-ticks" cx="100" cy="100" r="95" pathLength="120" stroke-dasharray=".46 1.54"/>
+                  <path class="dial-track" pathLength="100" d="M42 158 A82 82 0 1 1 158 158"/>
+                  <path class="dial-value" pathLength="100" d="M42 158 A82 82 0 1 1 158 158"/>
+                </svg>
+                <output id="monitorVolumeValue" for="monitorVolume">65%</output>
+                <span>VOLUME</span>
+              </div>
+              <label class="mixer-slider"><span>0</span><input aria-label="Headphones volume" id="monitorVolume" type="range" min="0" max="100" value="65" /><span>100</span></label>
+              <button class="button subtle full" data-mixer-command="headphoneSwitch">Mute headphones</button>
+            </article>
+            <article class="mixer-card">
+              <div class="channel-head"><span class="channel-symbol"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 11v2m4-6v10m4-14v18m4-14v10m4-12v14m4-9v4"/></svg></span><div><span class="card-kicker">OUTPUT</span><h2>Monitor blend</h2></div></div>
+              <div class="level-dial">
+                <svg viewBox="0 0 200 200" aria-hidden="true">
+                  <circle class="dial-ticks" cx="100" cy="100" r="95" pathLength="120" stroke-dasharray=".46 1.54"/>
+                  <path class="dial-track" pathLength="100" d="M42 158 A82 82 0 1 1 158 158"/>
+                  <path class="dial-value" pathLength="100" d="M42 158 A82 82 0 1 1 158 158"/>
+                </svg>
+                <output id="outputVolumeValue" for="outputVolume">72%</output>
+                <span>VOLUME</span>
+              </div>
+              <label class="mixer-slider"><span>0</span><input aria-label="Stream mix volume" id="outputVolume" type="range" min="0" max="100" value="72" /><span>100</span></label>
+              <button class="button subtle full" id="mixCenter">Center blend</button>
+            </article>
+          </section>
+          <div class="audio-target"><span class="channel-symbol"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6a4 4 0 0 1 8 0v6a4 4 0 0 1-8 0ZM5 11a7 7 0 0 0 14 0m-7 7v4m-4 0h8"/></svg></span><div><strong id="mixerDevice"></strong><small id="mixerHint"></small><small id="mixerStatus"></small></div><button class="button subtle" data-jump="devices">Manage devices</button></div>
+          </section>
+        </div>
+
+        <div class="view-panel" data-view-panel="studio">
+          <section class="hero-row"><div><p class="eyebrow">LIGHTING / 02</p><h1>Light Control</h1><p class="subhead">Preview a scene, adjust its colors and apply it to your devices.</p></div><div class="hero-actions"><button class="button ghost" id="importMedia"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V3m-5 5 5-5 5 5M3 15v5h18v-5"/></svg> Import media</button><button class="button subtle" id="cancelMedia" hidden>Cancel import</button><button class="button primary" id="newEffect">＋ New effect</button><input id="mediaInput" multiple type="file" accept="image/gif,video/mp4,.gif,.mp4" hidden /></div></section>
+          <section class="control-grid"><div class="stage-card"><div class="card-head"><div><span class="card-kicker">ACTIVE SCENE</span><h2 id="sceneName">Kaleidoscope</h2></div><div class="scene-tools"><select aria-label="Preview layout" id="previewLayout"><option value="auto">Device layout</option><option value="wide">Wide 32 × 12</option><option value="source">Source 21 × 6</option><option value="strip">Linear strip</option></select><button id="playButton">Ⅱ</button><button id="fullscreenButton" title="Full screen" aria-label="Full screen"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></svg></button></div></div><div class="visual-stage" id="visualStage"><div class="stage-grid"></div><span id="stageDropHint">Drop GIF or MP4 here</span><canvas class="led-preview-canvas" id="ledPreviewCanvas"></canvas><div class="stage-caption"><span id="stageDevice">Preview device</span><span id="stageFrame">Frame 1 / 1</span><span id="stageFormat">32 × 12 / RGB</span></div></div><div class="stage-footer"><div class="timeline"><span id="previewTime">00:00</span><input aria-label="Preview position" id="timeline" type="range" min="0" max="100" value="35" /><span id="usbRate"></span><span id="fpsLabel">20 FPS</span></div></div><div class="stage-actions">
+                <label class="stage-audio-toggle" title="Uses the microphone for local preview only"><input id="audioReactiveToggle" type="checkbox"> Audio reactive preview</label>
+                <button class="button subtle" id="openFrames"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h18v18H3zM3 9h18M3 15h18M9 3v18M15 3v18"/></svg> Frame editor</button>
+              </div></div>
+            <aside class="inspector-card">
+              <div class="card-head"><span class="card-kicker">SCENE CONTROLS</span><span class="saved-mark" id="sceneSavedMark">Saved</span></div>
+              <div class="segments" role="group" aria-label="Scene controls">
+                <button data-inspect="colors" aria-pressed="true">Color</button>
+                <button data-inspect="patterns" aria-pressed="false">Effects</button>
+                <button data-inspect="motion" aria-pressed="false">Motion</button>
+                <button data-inspect="devices" aria-pressed="false">Devices</button>
+              </div>
+              <div data-controls="colors">
+                <div class="source-tabs"><button class="selected" data-source="effect">Effect</button><button data-source="media">Media</button><button data-source="solid">Solid</button></div>
+                <div class="color-pair"><div class="field-line"><label for="primaryColor">Primary color <output id="primaryColorValue">#a9c6d6</output></label><input id="primaryColor" type="color" value="#a9c6d6" /></div><div class="field-line"><label for="secondaryColor">Secondary color <output id="secondaryColorValue">#74899d</output></label><input id="secondaryColor" type="color" value="#74899d" /></div></div>
+                <div class="color-swatches" id="customColorSwatches"><button data-color="#a8c8ff" style="--swatch:#a8c8ff"></button><button data-color="#c4a8ff" style="--swatch:#c4a8ff"></button><button data-color="#a8d9c7" style="--swatch:#a8d9c7"></button><button data-color="#f0c8a0" style="--swatch:#f0c8a0"></button><button data-color="#e3a7b7" style="--swatch:#e3a7b7"></button><button data-color="#ffffff" style="--swatch:#ffffff"></button></div>
+                <div class="field-line"><label for="colorMode">Color treatment</label><select id="colorMode"><option value="original">Original preset</option><option value="tint">Tint with custom colors</option><option value="gradient">Two-color gradient</option></select></div>
+                <div class="field-line"><label for="brightness">Brightness <output id="brightnessValue">80%</output></label><input id="brightness" type="range" min="0" max="100" value="80" /></div>
+                <div class="field-line"><label for="speed">Speed <output id="speedValue">1.0×</output></label><input id="speed" type="range" min="25" max="400" value="100" /></div>
+              </div>
+              <div data-controls="patterns" hidden>
+                <div id="patternGrid"></div>
+                <div class="field-line"><label for="density">Density <output id="densityOut">45%</output></label><input id="density" type="range" min="0" max="100" value="45"></div>
+                <div class="field-line"><label for="spread">Width <output id="spreadOut">55%</output></label><input id="spread" type="range" min="0" max="100" value="55"></div>
+                <div class="pattern-colors"><input type="color" id="patternA" aria-label="Primary color"><button id="swapColors" class="button subtle" title="Swap colors">⇄</button><input type="color" id="patternB" aria-label="Secondary color"></div>
+                <div class="pattern-buttons"><button class="button subtle" id="patternReset">Source frames</button><button class="button subtle" id="bakePattern">Edit as frames</button></div>
+              </div>
+              <div data-controls="motion" hidden>
+                <div class="field-line"><label for="animationSelect">Animation</label><select id="animationSelect"><option value="static">Static</option><option value="ambient">Source frames</option><option value="breathing">Breathing field</option><option value="rainbow">Rainbow cycle</option><option value="chase">Pixel chase</option><option value="aurora">Aurora</option><option value="comet">Comet</option><option value="gradient">Soft gradient</option><option value="scanner">Scanner</option><option value="ripple">Ripple</option><option value="vortex">Vortex</option><option value="twinkle">Twinkle</option><option value="fireworks">Fireworks</option><option value="audio">Audio reactive</option><option value="media">Media sampler</option></select></div>
+                <div class="field-line"><label for="directionSelect">Direction</label><select id="directionSelect"><option value="horizontal">Horizontal</option><option value="vertical">Vertical</option><option value="reverse">Reverse</option></select></div>
+                <div class="field-line"><label for="loopMode">Loop mode</label><select id="loopMode"><option value="loop">Loop</option><option value="pingpong">Ping-pong</option><option value="once">Play once</option></select></div>
+                <div class="field-line"><label for="frameRate">Frame rate <output id="frameRateValue">60 FPS</output></label><input id="frameRate" type="range" min="10" max="240" value="60" /></div>
+                <label class="stage-audio-toggle"><input type="checkbox" id="systemReactive"> React to Windows output</label><small class="control-note">System sound changes LED brightness after Apply.</small>
+              </div>
+              <div data-controls="devices" hidden>
+                <div class="inspector-section sync-section"><div class="section-inline"><label>Device sync</label><span id="deviceSyncStatus">1 device</span></div><label class="stage-audio-toggle"><input id="syncDevicesToggle" type="checkbox" checked><span></span> Start selected devices together</label><small>Uses a shared start time and keeps the frame clock aligned.</small></div>
+                <button class="button subtle full" data-jump="devices">Choose devices →</button><div class="field-line"><label for="syncLayout">Group layout</label><select id="syncLayout"><option value="mirror">Mirror</option><option value="span">Panorama · selection order</option><option value="map">Device zones</option></select><button class="button subtle full" data-jump="live">Live Sync →</button></div><button class="button subtle" data-jump="diagnostics">Calibration &amp; profiles →</button>
+                <section class="device-controls"><div class="inspector-section"><div class="section-inline"><label>Device controls</label><span id="deviceCapability">Scene only</span></div><div class="toggle-grid"><button data-command="lightSwitch" data-value="1">Light</button><button data-command="micSwitch" data-value="1">Mic</button><button data-command="48V" data-value="1">48V</button><button data-command="voice" data-value="1">Voice</button><button data-command="noiseSwitch" data-value="1">Noise</button><button data-command="realTimeSwitch" data-value="1">Real-time</button></div><button class="button subtle full" id="resetDevice">Reset device</button></div></section>
+              </div>
+              <div class="apply-row">
+                <button class="button primary" id="applyButton">Apply to device</button>
+                <button class="button subtle" id="stopDeviceEffects" aria-label="Stop selected devices" title="Stop selected devices"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6h12v12H6z"/></svg> Stop</button>
+              </div>
+            </aside>
+          </section>
+          <section class="library-section"><div class="section-head"><div><span class="card-kicker">LIBRARY</span><h2>Scenes and media</h2></div><div class="library-actions"><input id="librarySearch" placeholder="Search scenes" /><button class="filter selected" data-filter="all">All</button><button class="filter" data-filter="media">Media</button><button class="filter" data-filter="custom">Custom</button><button class="filter" data-filter="favorites" aria-label="Favorites" title="Favorites">★</button></div></div><div id="libraryGrid" class="library-grid"></div></section>
+          <section class="frame-editor-section">
+            <div class="section-head">
+              <div><span class="card-kicker">FRAME EDITOR</span><h2 id="editorName" data-verbatim></h2></div>
+              <div class="frame-editor-actions">
+                <button class="button subtle" id="backToStage">↑ Preview</button>
+                <button class="button subtle" id="renameEffect">Rename</button>
+                <button class="button subtle" id="editScene">Edit a copy</button>
+                <button class="button subtle" id="undoFrame">Undo</button>
+                <button class="button subtle" id="redoFrame">Redo</button>
+                <button class="button primary" id="saveFrameEdit">Save frame</button>
+              </div>
+            </div>
+            <div class="frame-editor-card">
+              <div class="frame-editor-tools draw-tools">
+                <label>Tool <select id="brushTool">
+                  <option value="paint">Paint</option><option value="erase">Erase</option>
+                  <option value="picker">Eyedropper</option><option value="line">Line</option>
+                  <option value="rect">Rectangle</option><option value="bucket">Flood fill</option>
+                  <option value="gradient">Gradient</option><option value="fill">Fill frame</option>
+                </select></label>
+                <label>Brush <input id="brushColor" type="color" value="#59ddff"></label>
+                <label>End color <input id="brushEnd" type="color" value="#ba75ff"></label>
+                <label>Size <select id="brushSize"><option>1</option><option>3</option><option>5</option></select></label>
+                <label>Opacity <input id="brushAlpha" type="range" value="100" min="1" max="100"><output id="alphaValue">100%</output></label>
+                <label><input id="onion" type="checkbox"> Previous frame</label>
+              </div>
+              <canvas id="frameEditorCanvas" class="frame-editor-canvas" width="840" height="240"></canvas>
+              <div class="transport-row">
+                <button class="button subtle" id="prevFrame" aria-label="Previous frame">‹</button>
+                <button class="button subtle" id="playFrames">Play</button>
+                <button class="button subtle" id="nextFrame" aria-label="Next frame">›</button>
+                <span id="frameCountLabel"></span>
+                <span id="cellInfo" data-verbatim></span>
+                <button class="button subtle" id="flipHorizontal">Flip H</button>
+                <button class="button subtle" id="flipVertical">Flip V</button>
+                <button class="button subtle" id="clearFrame">Clear</button>
+              </div>
+              <div id="frameTimeline" class="frame-timeline"></div>
+              <div class="frame-editor-tools">
+                <label>Frame <input id="frameIndex" type="number" min="1" value="1"></label>
+                <label>Duration <input id="frameDuration" type="number" min="1" max="60000" step="any" value="100"> ms</label>
+                <button class="button subtle" id="setAllTime">All frames</button>
+                <button class="button subtle" id="addFrame">Blank frame</button>
+                <button class="button subtle" id="duplicateFrame">Duplicate</button>
+                <button class="button subtle" id="deleteFrame">Delete</button>
+                <button class="button subtle" id="moveEarlier" title="Move left">←</button>
+                <button class="button subtle" id="moveLater" title="Move right">→</button>
+              </div>
+              <div class="frame-editor-tools tween-row">
+                <label>In-between frames <input type="number" id="betweenCount" min="1" max="120" value="6"></label>
+                <button class="button subtle" id="between">Blend to next</button>
+                <span>Drag to draw. Right-click samples a color. The last frame blends into the first.</span>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <div class="view-panel" data-view-panel="media" id="mediaRoom">
+          <section class="page-header">
+            <div><p class="eyebrow">LIGHT CONTROL / 02</p><h1>Media library</h1>
+              <p class="subhead">Drop GIF or MP4 files here. Only the lighting frames are saved.</p></div>
+            <div class="page-header-actions"><button class="button subtle" id="clipCancel" hidden>Cancel import</button>
+              <button class="button primary" id="clipImport">＋ Import files</button></div>
+          </section>
+          <div id="clipStatus" role="status" hidden></div>
+          <section class="clip-layout">
+            <div class="clip-content">
+              <div class="clip-tools">
+                <input type="search" id="clipSearch" placeholder="Search clips" aria-label="Search clips">
+                <select id="clipType" aria-label="Filter"><option value="">All formats</option><option>GIF</option><option>MP4</option><option value="fav">Favorites</option></select>
+                <select id="clipOrder" aria-label="Sort"><option value="date">Newest first</option><option value="name">Name A–Z</option><option value="duration">Longest first</option></select>
+              </div>
+              <div id="clipGrid"></div>
+              <button class="button ghost" id="clipEmpty">Import your first clip</button>
+            </div>
+            <aside class="settings-card" id="clipPanel" hidden>
+              <div class="clip-line"><span class="card-kicker">RGB PREVIEW</span><strong id="clipFormat"></strong></div>
+              <h2 id="clipTitle" data-verbatim></h2>
+              <canvas id="clipScreen" width="840" height="240"></canvas>
+              <div class="clip-line"><button class="button subtle" id="clipPlay" aria-label="Play or pause">▶</button>
+                <input type="range" min="1" value="1" id="clipSeek" aria-label="Frame"><output id="clipTime"></output></div>
+              <div class="clip-line"><span id="clipCounter"></span><span id="clipLength"></span></div>
+              <button class="button primary full" id="clipOpen">Open in Light Control</button>
+              <div class="clip-line clip-cut"><strong>Trim by frame</strong><span id="clipCutTime"></span></div>
+              <div class="clip-line"><label>First frame<input type="number" min="1" id="clipStart"></label>
+                <label>Last frame<input type="number" min="1" id="clipEnd"></label></div>
+              <button class="button subtle full" id="clipTrim">Save range as copy</button>
+              <div class="clip-line clip-actions"><button class="button subtle" id="clipStar">☆</button><button class="button subtle" id="clipRename">Rename</button>
+                <button class="button subtle" id="clipDelete">Delete</button></div>
+            </aside>
+          </section>
+        </div>
+        <div class="view-panel" data-view-panel="live" id="liveRoom">
+          <section class="page-header">
+            <div><p class="eyebrow">LIGHT CONTROL / LIVE</p><h1>Live Sync</h1>
+              <p class="subhead">Map sound or screen colours to the lights on your desk.</p></div>
+            <div class="ls-line">
+              <button class="button subtle" id="lsStart">Start preview</button>
+              <button class="button primary" id="lsSend" disabled>Sync devices</button>
+            </div>
+          </section>
+          <div id="lsMessage" role="status" hidden></div>
+          <div class="ls-grid">
+            <section class="settings-card ls-stage">
+              <div class="ls-line"><span class="card-kicker">COLOUR MAP</span><span id="lsState" class="saved-mark">Stopped</span></div>
+              <div class="ls-map" id="lsMap">
+                <canvas width="840" height="240" id="lsCanvas"></canvas>
+                <div id="lsBoxes"></div>
+              </div>
+              <div class="ls-line ls-meta"><span id="lsMeta">42 × 12 RGB</span><span>Drag a zone to move it. Resize from the corner.</span></div>
+              <div class="ls-line ls-heading">
+                <h2>Device zones</h2>
+                <div class="ls-line ls-tabs">
+                  <button class="button subtle" data-arrange="full">Mirror</button>
+                  <button class="button subtle" data-arrange="cols">Columns</button>
+                  <button class="button subtle" data-arrange="rows">Rows</button>
+                </div>
+              </div>
+              <div id="lsDevices"></div>
+              <div id="lsZone">
+                <div class="ls-line ls-heading"><strong id="lsName"></strong>
+                  <label class="ls-line"><span>Rotation</span><select id="lsTurn"><option value="0">0°</option><option value="1">90°</option><option value="2">180°</option><option value="3">270°</option></select></label>
+                </div>
+                <div class="ls-rect">
+                  <label><span>X</span><input type="number" min="0" max="95" data-ls="x"></label>
+                  <label><span>Y</span><input type="number" min="0" max="95" data-ls="y"></label>
+                  <label><span>Width %</span><input type="number" min="5" max="100" data-ls="w"></label>
+                  <label><span>Height %</span><input type="number" min="5" max="100" data-ls="h"></label>
+                </div>
+              </div>
+              <small>Check the devices to sync. Zone positions are saved on this computer.</small>
+            </section>
+            <section class="settings-card ls-side">
+              <span class="card-kicker">LIVE SOURCE</span>
+              <div class="ls-line ls-tabs" id="lsModes">
+                <button class="button subtle" data-feed="demo" aria-pressed="true">Demo</button>
+                <button class="button subtle" data-feed="audio">Audio Reactive</button>
+                <button class="button subtle" data-feed="screen">Screen Sync</button>
+              </div>
+              <div id="lsSource" hidden>
+                <label id="lsSourceLabel" for="lsEndpoint"></label>
+                <div class="ls-line"><select id="lsEndpoint"></select><button class="button subtle" id="lsRefresh" aria-label="Refresh sources" title="Refresh sources">↻</button></div>
+              </div>
+              <small id="lsHint"></small>
+              <div id="lsSound">
+                <label for="lsMode">Visualization</label>
+                <select id="lsMode"><option value="spectrum">Spectrum</option><option value="wave">Sound wave</option><option value="pulse">Pulse</option></select>
+                <div class="ls-palette"><label><span>Low</span><input type="color" id="lsLow" value="#19e4dd"></label><label><span>High</span><input type="color" id="lsHigh" value="#ae70ff"></label></div>
+                <label class="ls-line" for="lsSensitivity">Sensitivity<output></output></label>
+                <input id="lsSensitivity" type="range" min="10" max="300" step="5" value="100">
+              </div>
+              <div id="lsScreen" hidden>
+                <label class="ls-line" for="lsSaturation">Saturation<output></output></label>
+                <input id="lsSaturation" type="range" min="0" max="200" value="100">
+              </div>
+              <div>
+                <label class="ls-line" for="lsSmooth">Smoothing<output></output></label>
+                <input id="lsSmooth" type="range" min="0" max="95" value="55">
+                <label class="ls-line" for="lsBrightness">Brightness<output></output></label>
+                <input id="lsBrightness" type="range" min="0" max="100" value="80">
+              </div>
+              <small>Preview stops when you leave. After syncing, the source stays active in the tray until stopped.</small>
+              <button class="button subtle full" data-jump="studio">Open Light Control</button>
+            </section>
+          </div>
+        </div>
+        <div class="view-panel" data-view-panel="voice" id="voiceRoom">
+          <section class="page-header">
+            <div><p class="eyebrow">AUDIO / 03</p><h1>Voice Studio</h1>
+              <p class="subhead">Process a microphone or try a test signal. Windows input stays unchanged.</p></div>
+            <div class="v-line v-sources">
+              <select id="voiceInput" aria-label="Voice source"><option value="demo">Test signal</option></select>
+              <button class="button subtle" id="voiceRefresh" aria-label="Refresh audio" title="Refresh audio">↻</button>
+              <button class="button primary" id="voiceStart">Start</button>
+            </div>
+          </section>
+          <div id="voiceMessage" role="status" hidden></div>
+          <div class="voice-grid">
+            <section class="settings-card v-scope">
+              <div class="v-line"><span class="card-kicker">SIGNAL HISTORY</span><span id="voiceMode" class="saved-mark">Stopped</span></div>
+              <div class="v-plot"><canvas id="voiceScope" width="1000" height="210" aria-label="Signal history"></canvas>
+                <span id="voicePlaceholder">Start to see live levels</span></div>
+              <div class="v-levels">
+                <div><div class="v-line"><span>Input</span><output id="vInput">—</output></div><div class="mix-track" id="vBefore"></div></div>
+                <div><div class="v-line"><span>Output</span><output id="vOutput">—</output></div><div class="mix-track" id="vAfter"></div></div>
+                <div><div class="v-line"><span>Compression</span><output id="vReduction">—</output></div><div class="mix-track" id="vComp"></div></div>
+              </div>
+              <div class="v-line v-stats"><span>48 kHz · Mono</span><span><span>Dropouts</span> <b id="vDrops">0</b></span><button class="button subtle" aria-pressed="false" id="vBypass">Bypass</button></div>
+            </section>
+            <section class="settings-card v-check">
+              <div class="v-line"><span class="card-kicker">MONITORING</span><button class="button subtle" id="voiceListen" disabled aria-pressed="false">Listen</button></div>
+              <select id="voiceOutput" aria-label="Monitor output"></select>
+              <label class="v-line"><span>Level</span><input id="voiceLevel" type="range" min="0" max="100" value="15"><output>15%</output></label>
+              <small>Use headphones to avoid feedback.</small>
+              <div class="v-line v-take"><span class="card-kicker">VOICE TEST</span><output id="voiceTime">0.0 / 15 s</output></div>
+              <div class="v-line v-record">
+                <button class="button subtle" id="voiceRecord" disabled>Record</button>
+                <button class="button subtle" id="vDry" disabled>Original</button>
+                <button class="button subtle" id="vWet" disabled>Processed</button>
+              </div>
+              <div class="v-line"><button class="button subtle" id="vClear" disabled>Delete take</button>
+                <button class="button subtle" id="vSave" disabled>Export WAV</button></div>
+              <audio id="vPlayer" hidden></audio>
+            </section>
+          </div>
+          <div class="v-line v-presets"><h2>Voice chain</h2><div class="segments">
+            <button data-voice-preset="natural">Natural</button><button data-voice-preset="podcast">Podcast</button>
+            <button data-voice-preset="stream">Stream</button><button data-voice-preset="quiet">Quiet voice</button>
+          </div></div>
+          <div id="voiceChain">
+            <section class="settings-card"><span class="card-kicker">01 / INPUT</span>
+              <div data-knob="trim"></div><div data-knob="lowcut"></div><div data-knob="gate"></div>
+            </section>
+            <section class="settings-card v-eq"><div class="v-line"><span class="card-kicker">02 / MIC EQ</span><label class="switch"><input id="vEqOn" type="checkbox" checked aria-label="Use microphone EQ"><span></span></label></div>
+              <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path id="vEqCurve"/></svg>
+              <button class="button subtle full" id="vEditEq">Edit Mic EQ</button>
+            </section>
+            <section class="settings-card"><span class="card-kicker">03 / DYNAMICS</span>
+              <div data-knob="threshold"></div><div data-knob="ratio"></div>
+              <div class="v-duo"><div data-knob="attack"></div><div data-knob="release"></div></div>
+            </section>
+            <section class="settings-card"><span class="card-kicker">04 / OUTPUT</span>
+              <div data-knob="deess"></div><div data-knob="gain"></div><div data-knob="ceiling"></div>
+            </section>
+          </div>
+          <p class="subhead v-note">Live audio stops when you leave Voice Studio and EQ. Only Export WAV writes a recording to disk.</p>
+        </div>
+        <div class="view-panel" data-view-panel="eq"><section class="page-header"><div><p class="eyebrow">AUDIO / 03</p><h1>Equalizer</h1><p class="subhead">Drag to adjust a band. Double-click the graph to add one.</p></div><div class="eq-send"><button class="button subtle" id="eqStopVoice" hidden>Stop voice</button><button class="button subtle" data-jump="voice">Voice Studio</button><span id="eqTarget"></span><button class="button primary" id="sendEq"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3l18 9-18 9 4-9ZM7 12h14"/></svg> Send EQ</button></div></section><section class="eq-workspace"><div class="eq-card"><div class="eq-toolbar"><div class="source-tabs"><button class="selected" data-eq-tab="Music">Music</button><button data-eq-tab="Mic">Mic</button></div><span id="bandCount"></span><button class="button subtle" id="addEqPoint">＋ Add band</button></div><div class="v-line eq-tools">
+             <button id="eqUndo" class="button subtle" title="Undo" aria-label="Undo">↶</button>
+             <button id="eqRedo" class="button subtle" title="Redo" aria-label="Redo">↷</button>
+             <button id="eqCapture" class="button subtle">Store A</button>
+             <button id="eqSwap" class="button subtle" disabled>Swap A/B</button>
+             <output id="eqReadout" data-verbatim></output>
+           </div><div class="eq-graph" role="group" aria-label="Estimated frequency response">
+  <div class="eq-axis eq-axis-y" aria-hidden="true"><span>+24 dB</span><span>+12</span><span>0 dB</span><span>−12</span><span>−24 dB</span></div>
+  <div id="eqPlot" class="eq-plot">
+    <div class="eq-grid-lines"><i style="left:13.264666955734588%"></i><i style="left:23.299000144533963%"></i><i style="left:33.333333333333336%"></i><i style="left:46.598000289067926%"></i><i style="left:56.63233347786729%"></i><i style="left:66.66666666666667%"></i><i style="left:79.93133362240125%"></i><i style="left:89.96566681120062%"></i></div>
+    <svg class="eq-curve" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><defs>
+        <linearGradient id="eqLine"><stop stop-color="var(--accent)"/><stop offset="1" stop-color="#b797ff"/></linearGradient>
+        <linearGradient id="eqShade" x2="0" y2="1"><stop stop-color="var(--accent)" stop-opacity=".24"/><stop offset="1" stop-color="var(--accent)" stop-opacity="0"/></linearGradient>
+      </defs><path id="eqArea"/><path id="eqReference" hidden/><path id="eqCurvePath" d="M 0 50 L 100 50" /></svg>
+    <div class="eq-axis eq-axis-x" aria-hidden="true"><span style="left:0%">20 Hz</span><span style="left:23.3%">100 Hz</span><span style="left:56.6%">1 kHz</span><span style="left:90%">10 kHz</span><span style="left:100%">20 kHz</span></div>
+  </div>
+</div>
+<div class="eq-row eq-row-head" aria-hidden="true"><span>#</span><span>Filter</span><span>Frequency (Hz)</span><span>Q</span><span>Gain (dB)</span></div><div id="eqRows" class="eq-rows eq-rows-large"></div></div><aside class="eq-side-card"><span class="card-kicker">PRESETS</span><h2>Quick curves</h2><button class="eq-preset" data-eq-preset="flat"><strong>Flat</strong><small>Neutral response</small></button><button class="eq-preset" data-eq-preset="voice"><strong>Voice clarity</strong><small>Presence for speech</small></button><button class="eq-preset" data-eq-preset="music"><strong>Music balance</strong><small>Low end and air</small></button><button class="eq-preset" data-eq-preset="warm"><strong>Warm voice</strong><small>Rounder low mids</small></button>
+<button class="eq-preset" data-eq-preset="radio"><strong>Broadcast</strong><small>Focused speech</small></button><button class="eq-preset" data-eq-preset="reset"><strong>Reset bands</strong><small>Clear the current curve</small></button><button class="button subtle" id="eqCopy">Copy to other channel</button></aside></section></div>
+
+        <div class="view-panel" data-view-panel="devices"><section class="page-header"><div><p class="eyebrow">HARDWARE / 04</p><h1>Devices</h1><p class="subhead">Select a device to edit, or check several to synchronize their lighting.</p></div><div class="page-header-actions"><button class="button subtle" id="selectAllDevices">Select all</button><button class="button subtle" id="syncNow">Sync active scene</button><button class="button primary" id="devicesRefresh">Refresh devices</button></div></section><section class="device-dashboard"><div class="dashboard-summary"><span class="card-kicker">DEVICE INVENTORY</span><strong id="deviceCount">0 devices</strong><span id="deviceSummary">Scanning HID interfaces</span></div><div id="devicesPanelGrid" class="devices-panel-grid"></div></section></div>
+        <div class="view-panel" data-view-panel="settings"><section class="page-header"><div><p class="eyebrow">WORKSPACE / 05</p><h1>Settings</h1><p class="subhead">Customize the interface, schedule scenes and back up your library.</p></div></section><section class="settings-grid"><div class="settings-card"><div class="card-head compact"><div><span class="card-kicker">APPEARANCE</span><h2>Visual themes</h2></div><span id="themeStatus" class="saved-mark">Graphite</span></div><p class="settings-copy">Themes change surfaces, accents and stage atmosphere without changing device behavior.</p><div id="themeOptions" class="theme-options"><button class="theme-option selected" data-theme="graphite"><span class="theme-preview theme-graphite"></span><strong>Graphite</strong><small>Midnight cyan</small></button><button class="theme-option" data-theme="violet"><span class="theme-preview theme-violet"></span><strong>Violet</strong><small>FIFINE accent</small></button><button class="theme-option" data-theme="ocean"><span class="theme-preview theme-ocean"></span><strong>Ocean</strong><small>Cool studio</small></button><button class="theme-option" data-theme="ember"><span class="theme-preview theme-ember"></span><strong>Ember</strong><small>Warm contrast</small></button><button class="theme-option" data-theme="midnight"><span class="theme-preview theme-midnight"></span><strong>Midnight</strong><small>Deep blue</small></button><button class="theme-option" data-theme="mint"><span class="theme-preview theme-mint"></span><strong>Mint</strong><small>Soft green</small></button><button class="theme-option" data-theme="rose"><span class="theme-preview theme-rose"></span><strong>Rose</strong><small>Warm violet</small></button></div><button class="button subtle full" id="resetAppearance">Reset appearance</button></div><div class="settings-card"><div class="card-head compact"><div><span class="card-kicker">WORKSPACE</span><h2>Interface behavior</h2></div></div><div class="settings-row"><div><strong>Start on Studio</strong><small>Open the scene editor when the app starts</small></div><label class="switch"><input id="startStudio" type="checkbox" /><span></span></label></div><div class="settings-row"><div><strong>Animate stage</strong><small>Keep ambient motion enabled in the preview</small></div><label class="switch"><input id="animateStage" type="checkbox" checked /><span></span></label></div><div class="settings-row"><div><strong>Compact device rail</strong><small>Show a smaller left navigation rail</small></div><label class="switch"><input id="compactRail" type="checkbox" /><span></span></label></div></div><div class="settings-card"><div class="card-head compact"><div><span class="card-kicker">AUTOMATION</span><h2>Scene scheduler</h2></div></div><div class="settings-row"><div><strong>Enable schedule</strong><small>Once daily on the current device selection. For fixed targets use Automation.</small></div><label class="switch"><input id="scheduleEnabled" type="checkbox" /><span></span></label></div><div class="settings-actions"><input id="scheduleTime" type="time" value="20:00" /><select id="scheduleScene"></select></div><button id="autoFromSettings" class="button subtle full">Automation →</button></div><div class="settings-card"><div class="card-head compact"><div><span class="card-kicker">LIBRARY DATA</span><h2>Backup scenes</h2></div></div><p class="settings-copy">Back up studio profiles, lighting profiles, favorites, scenes and media. Imports merge with your library.</p><div class="settings-actions"><button class="button subtle" id="exportLibrary">Export library</button><button class="button subtle" id="importLibrary">Import library</button><input id="libraryInput" type="file" accept="application/json,.json" hidden /></div></div><div class="settings-card settings-about"><span class="card-kicker">WINDOWS</span>
+<div class="settings-row"><strong>Language</strong><select id="language"><option value="en">English</option><option value="ru">Русский</option></select></div>
+<div class="settings-row"><div><strong>Launch in tray at sign-in</strong><small>Starts this copy of FIFINE Studio with Windows.</small></div><label class="switch"><input id="startup" type="checkbox" disabled><span></span></label></div></div><section class="settings-card settings-about release" id="releasePanel">
+  <div class="release-head"><div><span class="card-kicker">FIFINE STUDIO · WINDOWS X64 · <span id="releaseEdition">Portable</span></span><h2>Software updates</h2></div>
+    <strong class="release-current" id="installedVersion">1.0.0</strong>
+  </div>
+  <div class="release-source">
+    <div><label for="releaseUrl">Update address</label>
+      <div class="release-input"><input id="releaseUrl" type="url" autocomplete="off" spellcheck="false" placeholder="https://…/latest.json" maxlength="1024"><button class="button subtle" id="releaseCheck">Check now</button></div>
+      <label class="release-auto"><input type="checkbox" id="releaseAuto"><span>Check at startup</span></label>
+    </div>
+    <div><strong>Offline update</strong><p class="settings-copy">Keep latest.json beside the installer in the same folder.</p>
+      <button class="button subtle" id="releaseLocal">Choose latest.json</button></div>
+  </div>
+  <div class="release-status" role="status"><div><strong id="releaseStatus" data-verbatim></strong>
+    <small id="releaseDetail" data-verbatim></small></div>
+    <button class="button primary" id="releaseInstall" hidden>Install update</button></div>
+</section><div class="settings-card settings-about"><span class="card-kicker">ABOUT</span><h2>FIFINE Studio</h2><p class="settings-copy">Rust/Tauri control hub with scene editing, original FIFINE presets, media sampling and HID playback.</p><div class="about-meta"><span>Preset library</span><strong>1.6.84 restored</strong></div></div></section></div>
+      <div class="view-panel" data-view-panel="diagnostics">
+          <section class="page-header"><div><p class="eyebrow">SYSTEM / 06</p><h1>Diagnostics</h1><p class="subhead">USB playback and individual color calibration.</p></div>
+          <div class="page-header-actions"><button class="button subtle" id="stopAll">Stop all effects</button><button class="button primary" data-jump="studio">Light Control →</button></div></section>
+          <div class="diag-layout">
+            <section class="settings-card">
+              <span class="card-kicker">USB OUTPUT</span>
+              <h2>Playback monitor</h2>
+              <div id="playbackList"></div>
+              <p class="control-note">FPS counts complete frames written to USB. The controller may refresh more slowly.</p>
+              <div class="settings-row"><strong>Lighting profiles</strong></div>
+              <div class="profile-actions"><input type="text" id="profileName" maxlength="48" placeholder="Profile name"><button class="button subtle" id="saveProfile">Save new</button></div>
+              <div class="profile-actions"><select aria-label="Profile" id="profileList"></select><button class="button subtle" id="loadProfile">Load</button><button class="button subtle" id="deleteProfile">Delete</button></div>
+              <p class="control-note">Loads a scene and its controls into the editor. Use Apply to send it.</p>
+            </section>
+            <section class="settings-card">
+              <span class="card-kicker">COLOR CALIBRATION</span>
+              <h2 id="calDevice"></h2>
+              <div id="calibration">
+                <label>Channel order<select id="order"><option>RGB</option><option>RBG</option><option>GRB</option><option>GBR</option><option>BRG</option><option>BGR</option></select></label>
+                <label>Strip sampling<select id="stripRow"><option value="-1">Brightest pixel</option><option value="0">Row 1</option><option value="1">Row 2</option><option value="2">Row 3</option><option value="3">Row 4</option><option value="4">Row 5</option><option value="5">Row 6</option></select></label>
+                <label>Red · %<input id="gainR" type="number" min="0" max="150" value="100"></label>
+                <label>Green · %<input id="gainG" type="number" min="0" max="150" value="100"></label>
+                <label>Blue · %<input id="gainB" type="number" min="0" max="150" value="100"></label>
+                <label>Gamma<input id="gamma" type="number" min="0.4" max="3" step=".1" value="1"></label>
+                <label>Delay · ms<input id="syncDelay" type="number" min="0" max="5000" value="0"></label>
+                <label>Orientation<select id="orientation"><option value="normal">Normal</option><option value="reverse">Mirror</option></select></label>
+              </div>
+              <div class="cal-sample"><span>Test in editor</span><button data-test-color="#ff0000" title="Red"></button><button data-test-color="#00ff00" title="Green"></button><button data-test-color="#0000ff" title="Blue"></button><button data-test-color="#ffffff" title="White"></button></div>
+              <p class="control-note">Corrections are saved for this device. Choose Apply in Light Control to send changes.</p>
+              <button id="resetCalibration" class="button subtle full">Reset calibration</button>
+            </section>
+          </div>
+        </div>
+        <div class="view-panel" data-view-panel="sound" id="soundRoom">
+          <section class="page-header">
+            <div><p class="eyebrow">STUDIO / 08</p><h1>Soundboard</h1>
+              <p class="subhead">Play short clips, layer sounds and send the mix to a Windows output.</p></div>
+            <div class="page-header-actions">
+              <button class="button subtle" id="sbMini">Mini mode</button>
+              <button class="button primary" id="sbImport">Import audio</button>
+            </div>
+          </section>
+          <div class="sb-top" data-tauri-drag-region>
+            <b data-tauri-drag-region>FIFINE <span>STUDIO</span></b>
+            <button id="sbPin" title="Always on top" aria-pressed="false">Pin</button>
+            <button id="sbFull">Full view</button>
+            <button id="sbHide" title="Hide in tray">×</button>
+          </div>
+          <input type="file" id="sbFile" accept="audio/*,.wav,.mp3,.ogg,.m4a,.flac,.aac,.webm" hidden>
+          <div class="sb-tabs">
+            <div class="segments"><button id="sbShowPads" aria-pressed="true">Pads</button><button id="sbShowTools" aria-pressed="false">Integrations</button></div>
+            <span class="control-note">Select a pencil to edit without playing.</span>
+          </div>
+          <div id="sbNotice" role="status" hidden></div>
+          <div class="sb-grid" id="sbStudio">
+            <section class="settings-card sb-main">
+              <div class="sb-line sb-master">
+                <label for="sbMaster">Master</label>
+                <input type="range" id="sbMaster" min="0" max="100" value="35">
+                <output id="sbLevel">35%</output>
+                <button class="button subtle" id="sbStop"><i></i><span>Stop sounds</span><kbd>Esc</kbd></button>
+              </div>
+              <div id="sbPads"></div>
+              <div class="sb-line sb-output">
+                <span class="card-kicker">AUDIO OUTPUT</span>
+                <select id="sbOutput" aria-label="Soundboard output"></select>
+                <button class="button subtle" id="sbRefresh" title="Refresh outputs" aria-label="Refresh outputs">↻</button>
+              </div>
+              <div class="sb-line sb-bottom">
+                <label><input id="sbExclusive" type="checkbox"> One sound at a time</label>
+                <span id="sbPlaying" class="saved-mark"></span>
+              </div>
+              <span class="control-note sb-help">Click to play or stop. Drop an audio file on a pad to replace it.</span>
+            </section>
+            <section class="settings-card sb-inspect">
+              <div class="sb-line"><span class="card-kicker">PAD EDITOR</span><b id="sbSlot"></b></div>
+              <input id="sbTitle" type="text" maxlength="48" autocomplete="off" placeholder="Sound name" aria-label="Sound name">
+              <div id="sbSwatches"></div>
+              <div id="sbClip">
+                <canvas width="640" height="144" id="sbWave"></canvas>
+                <div class="sb-line"><span id="sbTotal"></span><b id="sbLength"></b></div>
+                <label class="sb-line" for="sbIn">Start point<output></output></label>
+                <input id="sbIn" type="range" min="0" step="1">
+                <label class="sb-line" for="sbOut">End point<output></output></label>
+                <input id="sbOut" type="range" min="0" step="1">
+                <label class="sb-line" for="sbGain">Pad volume<output></output></label>
+                <input id="sbGain" type="range" min="0" max="100" value="85">
+                <label class="sb-line"><span>Loop clip</span><input id="sbLoop" type="checkbox"></label>
+              </div>
+              <button class="button subtle full" id="sbReplace">Replace sound</button>
+              <button class="button subtle full" id="sbShortcut">Create shortcut rule</button>
+              <div class="sb-line"><button class="button subtle" id="sbDefault">Reset pad</button><button class="button subtle" id="sbRemove">Clear pad</button></div>
+              <small>Up to 30 seconds and 16 MB per clip. Changes are saved locally.</small>
+            </section>
+          </div>
+          <div id="sbTools" hidden>
+            <section class="settings-card"><div class="sb-line"><span class="card-kicker">OBS STUDIO</span><input id="sbObs" type="checkbox" aria-label="OBS captions"></div>
+              <h2>Now playing</h2><p>Use this UTF-8 file as a text source in OBS. It shows the names of playing sounds and clears when playback stops.</p>
+              <input type="text" readonly hidden id="sbObsPath" aria-label="OBS text file"><small>Only clip names are shared. Audio goes to the output selected on the Pads tab.</small></section>
+            <section class="settings-card"><div class="sb-line"><span class="card-kicker">STREAM DECK</span><input id="sbDeck" type="checkbox" aria-label="Local pad commands"></div>
+              <h2>Local shortcuts</h2><p>Create Windows shortcuts for all 12 pads and Stop sounds. Assign them to buttons on your controller. Studio must be running.</p>
+              <button class="button subtle" id="sbLinks" disabled>Create shortcuts</button><input id="sbFolder" type="text" readonly hidden aria-label="Shortcut folder">
+              <small>Use the same EXE with --pad=1 through --pad=12 or --stop-sounds. No network connection is needed.</small></section>
+            <section class="settings-card"><span class="card-kicker">STUDIO</span><h2>Global shortcuts</h2>
+              <p>Bind a pad or Stop sounds to a shortcut in Automation. Rules follow the pad number when you replace the clip.</p>
+              <button id="sbHotkey" class="button subtle">Create shortcut rule</button></section>
+            <section class="settings-card"><span class="card-kicker">WINDOWS AUDIO</span><h2>Output routing</h2>
+              <p>Choose speakers, headphones or an installed virtual cable on the Pads tab. For a virtual cable, select its recording endpoint in the receiving application.</p>
+              <small>Studio does not install an audio driver or change your default microphone.</small></section>
+          </div>
+        </div>
+        <div class="view-panel" data-view-panel="profiles">
+          <section class="page-header">
+            <div><p class="eyebrow">STUDIO / 07</p><h1>Studio profiles</h1>
+              <p id="profilesLead" class="subhead">Keep lighting, three mixer levels and both EQ curves together.</p></div>
+            <div class="page-header-actions"><button class="button subtle" id="backupStudio">Export library</button><button class="button subtle" id="importStudio">Import library</button></div>
+          </section>
+          <div class="auto-tabs">
+            <div class="segments">
+              <button id="profileTab" aria-pressed="true">My profiles</button>
+              <button id="rulesTab" aria-pressed="false">Automation</button>
+            </div>
+            <button id="autoPause" class="button subtle" hidden>Pause automation</button>
+          </div>
+          <div id="automation" hidden>
+            <div class="auto-layout">
+              <div class="auto-stack">
+                <section class="settings-card">
+                  <div class="auto-line"><span class="card-kicker">MY RULES</span><button id="autoNew" class="button subtle">+ New rule</button></div>
+                  <div id="autoRules"></div>
+                  <small id="autoSummary"></small>
+                </section>
+                <section class="settings-card">
+                  <div class="auto-line"><span class="card-kicker">RECENT ACTIVITY</span><button id="autoClear" class="button subtle">Clear log</button></div>
+                  <div id="autoLog"></div>
+                </section>
+              </div>
+              <form class="settings-card" id="autoForm">
+                <div class="auto-line"><h2 id="autoHeading">New rule</h2><label class="auto-check"><input id="autoEnabled" type="checkbox" checked> Enabled</label></div>
+                <input id="autoName" type="text" maxlength="48" autocomplete="off" placeholder="Rule name" aria-label="Rule name" required>
+                <div class="auto-block">
+                  <span class="card-kicker">01 / WHEN</span>
+                  <select id="autoKind" aria-label="Trigger">
+                    <option value="key">Global shortcut</option>
+                    <option value="time">Weekly schedule</option>
+                    <option value="app">Application in focus</option>
+                    <option value="connect">Device reconnected</option>
+                    <option value="start">Studio starts</option>
+                    <option value="tray">Tray menu only</option>
+                  </select>
+                  <div id="autoKeyRow" class="auto-line">
+                    <select id="autoMods" aria-label="Modifiers"><option>Ctrl+Alt</option><option>Ctrl+Shift</option><option>Alt+Shift</option></select>
+                    <span>+</span><select id="autoKey" aria-label="Key"></select>
+                  </div>
+                  <div id="autoSchedule" hidden><input type="time" id="autoTime" aria-label="Local time" value="20:00"><div id="autoDays"></div></div>
+                  <input id="autoExe" type="text" maxlength="100" placeholder="Example.exe" aria-label="Application filename" hidden>
+                  <small id="autoHint"></small>
+                </div>
+                <div class="auto-block">
+                  <span class="card-kicker">02 / ACTION</span>
+                  <select id="autoAction" aria-label="Action">
+                    <option value="send">Send saved settings</option>
+                    <option value="editor">Open profile in editor</option>
+                    <option value="stop">Stop selected lights</option><option value="sound">Play a pad</option><option value="silence">Stop sounds</option>
+                  </select>
+                  <select id="autoPad" aria-label="Pad" hidden></select>
+                  <select id="autoProfile" aria-label="Studio profile" data-verbatim></select>
+                  <div id="autoParts">
+                    <label class="auto-check"><input type="checkbox" id="autoLight" checked> Light Control</label>
+                    <label class="auto-check"><input type="checkbox" id="autoEq"> EQ</label>
+                    <label class="auto-check"><input type="checkbox" id="autoMix"> Main Mixer</label>
+                  </div>
+                  <small id="autoDetail"></small>
+                </div>
+                <div class="auto-block" id="autoTargetBlock">
+                  <span class="card-kicker">03 / FIXED DEVICES</span>
+                  <div id="autoTargets"></div>
+                  <small>Only checked devices are used, even if the sidebar selection changes.</small>
+                </div>
+                <div class="auto-line auto-footer">
+                  <button class="button subtle" type="button" id="autoDelete">Delete</button>
+                  <button class="button subtle" type="button" id="autoRun">Run saved rule</button>
+                  <button class="button primary" id="autoSave">Save rule</button>
+                </div>
+                <div id="autoNotice" role="status"></div>
+              </form>
+            </div>
+          </div>
+          <div class="set-layout">
+            <section class="settings-card">
+              <form id="captureSet"><label for="setName" class="card-kicker">SAVE CURRENT SETTINGS</label>
+                <div class="set-row"><input id="setName" maxlength="48" type="text" placeholder="Profile name" autocomplete="off" required><button class="button primary">Save new</button></div>
+              </form>
+              <input id="setSearch" type="search" placeholder="Search profiles" aria-label="Search profiles"><div id="setList"></div>
+              <p class="control-note">Ctrl + 1–9 loads a profile in the editor. USB playback stays unchanged.</p>
+            </section>
+            <section class="settings-card set-detail">
+              <div class="set-header"><div><span class="card-kicker" id="setKind">CURRENT SETTINGS</span><h2 id="setTitle" data-verbatim></h2></div>
+              <button class="button subtle" id="setUndo" disabled>Undo load</button></div>
+              <div class="set-modules">
+                <article><span>Light Control</span><div id="setPalette"></div><strong id="setScene" data-verbatim></strong><small id="setSpeed"></small></article>
+                <article><span>Main Mixer</span><div id="setGains"></div></article>
+                <article><span>EQ</span><svg id="setPlot" viewBox="0 0 200 68" preserveAspectRatio="none" aria-hidden="true"><path d="M0 34H200" stroke="var(--line)"/><path id="setMusic" stroke="var(--accent)"/><path id="setMic" stroke="#bc99ff"/></svg><small class="set-legend"><span>Music</span><span>Mic</span></small></article>
+              </div>
+              <div class="set-row" id="setActions">
+                <button class="button primary" id="setLoad">Load in editor</button>
+                <button class="button subtle" id="setUpdate">Update from editor</button>
+                <button class="button subtle" id="setRename">Rename</button>
+                <button class="button subtle" id="setCopy">Duplicate</button>
+                <button class="button subtle" id="setPin">Pin to tray</button>
+                <button class="button subtle" id="setRule">Create rule</button>
+                <div class="set-position"><button class="button subtle" id="setUp" title="Move up" aria-label="Move up">↑</button>
+                <button class="button subtle" id="setDown" title="Move down" aria-label="Move down">↓</button></div>
+                <button class="button subtle" id="setDelete">Delete</button>
+              </div>
+              <div class="set-target">
+                <span class="card-kicker">SEND TO DEVICES</span>
+                <p id="setDevices" data-verbatim></p>
+                <div class="set-row">
+                  <label><input id="setLightCheck" type="checkbox" checked> Light Control</label>
+                  <label><input id="setMixerCheck" type="checkbox"> Main Mixer</label>
+                  <label><input id="setEqCheck" type="checkbox"> EQ</label>
+                  <button class="button primary" id="setSend">Review &amp; send</button>
+                </div>
+                <p class="control-note">Audio requires a selected AM8 Pro. Mute, 48V and calibration stay unchanged.</p>
+              </div>
+              <p id="setFeedback" role="status"></p>
+            </section>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+  <dialog id="studioConfirm">
+    <form method="dialog">
+      <h2 id="confirmTitle"></h2><p id="confirmText" data-verbatim></p>
+      <input id="confirmName" type="text" maxlength="48" hidden aria-label="Profile name">
+      <div class="set-row"><button value="cancel" class="button subtle" autofocus>Cancel</button><button id="confirmGo" value="ok" class="button primary">Confirm</button></div>
+    </form>
+  </dialog>
+  <script src="paint.js"></script>
+  <script src="studio-light.js"></script>
+  <script src="library.js"></script>
+  <script src="profiles.js"></script>
+  <script src="locale.js"></script>
+  <script src="media.js"></script>
+  <script src="mixer.js"></script>
+  <script src="voice.js"></script>
+  <script src="live.js"></script>
+  <script src="sound.js"></script>
+  <script src="automation.js"></script>
+  <script src="updates.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

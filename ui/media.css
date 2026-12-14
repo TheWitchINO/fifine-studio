@@ -1,0 +1,41 @@
+#mediaRoom { max-width: 1680px; margin-inline: auto; }
+#mediaRoom.receiving { outline:2px dashed var(--accent); outline-offset:8px; }
+.clip-layout {display:grid;grid-template-columns:minmax(0,1fr) clamp(315px,29vw,420px);gap:22px;align-items:start}
+.clip-content,.clip-layout>* {min-width:0}
+.clip-tools,.clip-line {display:flex;align-items:center;gap:10px;justify-content:space-between}
+.clip-tools {flex-wrap:wrap;margin-bottom:16px}
+.clip-tools input {flex:1 1 155px}
+.clip-tools select {flex:1 1 105px;width:auto}
+.clip-tools input,.clip-tools select,#clipPanel input[type=number] {
+  background:#080d174d; border:1px solid var(--line);border-radius:9px;padding:10px 12px;color:var(--text);min-width:0;font:inherit;font-size:13px;
+}
+.clip-tools option {background:#151c27}
+#clipGrid {display:grid; grid-template-columns:repeat(auto-fill,minmax(min(100%,184px),1fr));gap:14px}
+.clip-tile {padding:6px;min-width:0;text-align:left;border:1px solid var(--line);border-radius:14px;background:#7897ba0e;color:var(--text)}
+.clip-tile:hover,.clip-tile[aria-pressed=true] {border-color:var(--accent);background:color-mix(in srgb,var(--accent) 10%,transparent)}
+.clip-tile[aria-pressed=true] {box-shadow:0 6px 26px color-mix(in srgb,var(--accent) 10%,transparent)}
+.clip-tile div {position:relative;overflow:hidden;aspect-ratio:16/10;background:#090e18;border-radius:9px}
+.clip-tile img {width:100%;height:100%;object-fit:contain}
+.clip-tile b,.clip-tile small {position:absolute;background:#060c18dc;color:#fff;padding:4px 7px;border-radius:5px;font:600 11px 'Segoe UI';font-variant-numeric:tabular-nums}
+.clip-tile b {top:7px;left:7px;letter-spacing:1px}
+.clip-tile small {bottom:7px;right:7px}
+.clip-tile strong,#clipTitle {display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
+.clip-tile strong {padding:11px 6px 7px;font-size:14px}
+#clipPanel {position:sticky;top:15px;padding:20px;display:grid;grid-template-columns:minmax(0,1fr);gap:13px}
+#clipPanel[hidden],#clipEmpty[hidden],#clipStatus[hidden],#clipCancel[hidden] {display:none!important}
+#clipScreen {width:100%;border-radius:8px;background:#080d17;padding:6px}
+#clipPanel h2 {margin:0;font-size:20px}
+.clip-line {font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+#clipFormat,#clipTime,#clipCutTime,#clipStar {color:var(--accent)}
+#clipSeek {min-width:0;flex:1}
+.clip-line label {flex:1;min-width:0}
+#clipPanel input[type=number] {display:block;width:100%;margin-top:5px}
+.clip-cut,.clip-actions {padding-top:14px;border-top:1px solid var(--line)}
+#clipDelete {color:#ffa0af}
+#clipRename,#clipDelete {flex:1}
+#clipStar {font-size:17px}
+#clipEmpty {width:100%;min-height:180px;border-style:dashed}
+#clipStatus {padding:10px 14px;margin:0 0 16px;border:1px solid var(--line);border-radius:10px;color:var(--accent);overflow-wrap:anywhere;font-size:13px}
+@media (max-height:760px){.rail .rail-icon{min-height:30px!important;padding-block:5px!important}.rail .product-nav{gap:3px}}
+@media (max-width:1040px){.clip-layout{grid-template-columns:minmax(0,1fr) 300px;gap:12px}#clipPanel{padding:14px}}
+@media (max-width:780px){.clip-layout{grid-template-columns:minmax(0,1fr)}#clipPanel{position:static}}

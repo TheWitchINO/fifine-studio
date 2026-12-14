@@ -1,0 +1,13 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "FIFINE Studio",
+  "version": "1.0.0",
+  "identifier": "com.fifine.studio",
+  "build": { "frontendDist": "ui" },
+  "app": {
+    "withGlobalTauri": true,
+    "windows": [{ "title": "FIFINE Studio", "width": 1440, "height": 900, "minWidth": 1100, "minHeight": 700, "decorations": false, "visible": false, "dragDropEnabled": false }],
+    "security": { "csp": "default-src 'self' blob: data: https://tauri.localhost; connect-src 'self' ipc: http://ipc.localhost https://ipc.localhost; media-src 'self' blob: data:; img-src 'self' blob: data:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'" }
+  },
+  "bundle": { "active": true, "targets": ["nsis"], "useLocalToolsDir": true, "icon": ["icons/icon.ico", "icons/icon.png"], "windows": { "allowDowngrades": false, "nsis": { "installMode": "currentUser", "languages": ["Russian","English"], "displayLanguageSelector": true }, "webviewInstallMode": { "type": "embedBootstrapper" } } }
+}

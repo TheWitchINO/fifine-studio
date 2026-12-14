@@ -1,0 +1,41 @@
+name: Windows checks
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: windows-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: windows-2022
+    timeout-minutes: 45
+    env:
+      CARGO_TERM_COLOR: always
+      CARGO_INCREMENTAL: '0'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Select stable Rust and rustfmt
+        run: rustup toolchain install stable --profile minimal --component rustfmt
+      - name: Check repository and versions
+        run: node tools/check-repo.cjs
+      - name: Check Rust formatting
+        run: cargo +stable fmt --check
+      - name: Test JavaScript
+        run: node --test tests/*.test.cjs
+      - name: Test Rust
+        run: cargo +stable test --locked
+      - name: Build Windows application
+        run: cargo +stable build --release --locked
